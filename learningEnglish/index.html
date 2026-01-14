@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App para Aprender Inglés</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Aprende Inglés</h1>
+            <p>Practica tu traducción y mejora tu inglés</p>
+        </header>
+
+        <main>
+            <div class="input-section">
+                <div class="input-box">
+                    <label for="spanish-text">Frase en español:</label>
+                    <textarea id="spanish-text" placeholder="Escribe tu frase en español aquí..."></textarea>
+                </div>
+
+                <div class="input-box">
+                    <label for="english-text">Tu traducción al inglés:</label>
+                    <textarea id="english-text" placeholder="Escribe cómo crees que se dice en inglés..."></textarea>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button id="translate-btn" class="btn-primary">Verificar Traducción</button>
+                <button id="clear-btn" class="btn-secondary">Limpiar</button>
+            </div>
+
+            <div class="result-section" id="result-section" style="display: none;">
+                <div class="result-box">
+                    <h3>✅ Traducción Correcta:</h3>
+                    <div id="correct-translation" class="translation-text"></div>
+                </div>
+
+                <div class="result-box">
+                    <h3>📊 Análisis y Puntos:</h3>
+                    <div id="score-display" class="score"></div>
+                    <div id="corrections" class="corrections"></div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>© 2024 App para Aprender Inglés</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
