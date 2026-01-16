@@ -246,9 +246,221 @@ class EnglishLearningApp {
     }
 }
 
+// Clase para el widget de WhatsApp
+class WhatsAppWidget {
+    constructor() {
+        this.widgetButton = document.getElementById('whatsapp-button');
+        this.chatBox = document.getElementById('whatsapp-chat');
+        this.closeBtn = document.getElementById('close-chat');
+        this.sendBtn = document.getElementById('send-message');
+        this.input = document.getElementById('whatsapp-input');
+        this.messagesContainer = document.querySelector('.chat-messages');
+        
+        this.phoneNumber = 'TU_NUMERO_WHATSAPP'; // Reemplazar con tu número
+        this.isOpen = false;
+        this.messageCount = 0;
+        
+        this.initEventListeners();
+        this.showWelcomeNotification();
+    }
+    
+    initEventListeners() {
+        this.widgetButton.addEventListener('click', () => this.toggleChat());
+        this.closeBtn.addEventListener('click', () => this.closeChat());
+        this.sendBtn.addEventListener('click', () => this.sendMessage());
+        this.input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                this.sendMessage();
+            }
+        });
+        
+        // Auto-resize textarea
+        this.input.addEventListener('input', () => {
+            this.input.style.height = 'auto';
+            this.input.style.height = this.input.scrollHeight + 'px';
+        });
+    }
+    
+    toggleChat() {
+        if (this.isOpen) {
+            this.closeChat();
+        } else {
+            this.openChat();
+        }
+    }
+    
+    openChat() {
+        this.chatBox.style.display = 'flex';
+        this.isOpen = true;
+        this.input.focus();
+        this.messageCount = 0;
+        this.updateNotificationBadge();
+    }
+    
+    closeChat() {
+        this.chatBox.style.display = 'none';
+        this.isOpen = false;
+    }
+    
+    sendMessage() {
+        const message = this.input.value.trim();
+        if (!message) return;
+        
+        // Añadir mensaje del usuario
+        this.addMessage(message, 'user');
+        
+        // Limpiar input
+        this.input.value = '';
+        this.input.style.height = 'auto';
+        
+        // Respuesta automática
+        setTimeout(() => {
+            this.handleUserMessage(message);
+        }, 1000);
+    }
+    
+    addMessage(text, type = 'bot') {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${type}-message`;
+        messageDiv.textContent = text;
+        
+        this.messagesContainer.appendChild(messageDiv);
+        this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+    }
+    
+    handleUserMessage(message) {
+        const lowerMessage = message.toLowerCase();
+        
+        // Respuestas inteligentes basadas en el contexto
+        if (lowerMessage.includes('traduc') || lowerMessage.includes('translate')) {
+            this.addMessage('📝 Puedes usar la herramienta de traducción de la página principal. Escribe una frase en español y te ayudaré a verificar tu traducción al inglés.');
+        } else if (lowerMessage.includes('aprender') || lowerMessage.includes('learn')) {
+            this.addMessage('🎯 ¡Excelente! Te recomiendo practicar diariamente. Comienza con frases simples y usa la herramienta de traducción para verificar tu progreso.');
+        } else if (lowerMessage.includes('hola') || lowerMessage.includes('hello')) {
+            this.addMessage('👋 ¡Hola! ¿Cómo estás hoy? ¿Quieres practicar algo específico de inglés?');
+        } else if (lowerMessage.includes('gracias') || lowerMessage.includes('thank')) {
+            this.addMessage('😊 De nada! Estoy aquí para ayudarte en tu aprendizaje de inglés.');
+        } else if (lowerMessage.includes('ejercicio') || lowerMessage.includes('exercise')) {
+            this.addMessage('💪 Prueba traducir: "Me gusta aprender inglés nuevo cada día"');
+            setTimeout(() => {
+                this.addMessage('Puedes verificar tu respuesta en la herramienta principal de la página.');
+            }, 2000);
+        } else {
+            // Respuesta por defecto que dirige a WhatsApp real
+            this.addMessage('💬 Para una respuesta más personalizada, puedes contactarme directamente en WhatsApp haciendo clic aquí.');
+            setTimeout(() => {
+                this.addMessage('¿Te gustaría que te redirija a WhatsApp para continuar nuestra conversación? Responde "sí" para continuar.');
+            }, 1500);
+        }
+    }
+    
+    showWelcomeNotification() {
+        // Mostrar notificación después de 3 segundos
+        setTimeout(() => {
+            if (!this.isOpen) {
+                this.showNotification('👋 ¿Necesitas ayuda con tu inglés? Estoy aquí para asistirte.');
+            }
+        }, 3000);
+    }
+    
+    showNotification(message) {
+        // Incrementar contador de mensajes
+        this.messageCount++;
+        this.updateNotificationBadge();
+        
+        // Crear notificación flotante
+        const notification = document.createElement('div');
+        notification.className = 'whatsapp-notification';
+        notification.innerHTML = `
+            <div class="notification-content">
+                <span>${message}</span>
+                <button class="notification-close">×</button>
+            </div>
+        `;
+        
+        // Estilos para la notificación
+        notification.style.cssText = `
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            background: #25D366;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+            max-width: 280px;
+            font-size: 14px;
+            z-index: 999;
+            animation: notificationSlide 0.3s ease;
+            cursor: pointer;
+        `;
+        
+        document.body.appendChild(notification);
+        
+        // Event listeners
+        notification.addEventListener('click', () => {
+            this.openChat();
+            notification.remove();
+        });
+        
+        const closeBtn = notification.querySelector('.notification-close');
+        closeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            notification.remove();
+        });
+        
+        // Auto-remover después de 5 segundos
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.style.animation = 'notificationSlideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }
+        }, 5000);
+    }
+    
+    updateNotificationBadge() {
+        // Remover badge existente si hay
+        const existingBadge = this.widgetButton.querySelector('.notification-badge');
+        if (existingBadge) {
+            existingBadge.remove();
+        }
+        
+        // Añadir nuevo badge si hay mensajes
+        if (this.messageCount > 0 && !this.isOpen) {
+            const badge = document.createElement('div');
+            badge.className = 'notification-badge';
+            badge.textContent = this.messageCount > 9 ? '9+' : this.messageCount;
+            badge.style.cssText = `
+                position: absolute;
+                top: -5px;
+                right: -5px;
+                background: #FF5252;
+                color: white;
+                border-radius: 50%;
+                width: 20px;
+                height: 20px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 11px;
+                font-weight: bold;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            `;
+            this.widgetButton.appendChild(badge);
+        }
+    }
+    
+    redirectToWhatsApp(message = '') {
+        const encodedMessage = encodeURIComponent(message);
+        window.open(`https://wa.me/${this.phoneNumber}?text=${encodedMessage}`, '_blank');
+    }
+}
+
 // Inicializar la aplicación cuando el DOM esté listo
 document.addEventListener('DOMContentLoaded', () => {
     new EnglishLearningApp();
+    new WhatsAppWidget();
 });
 
 // Agregar animación de salida para mensajes
